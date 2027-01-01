@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Brainrot Furioso</title>
+<meta name="claude:search" content="Brainrot Furioso is an original 3D mobile arena shooter in Portuguese, played from above with two thumb sticks. The player picks one of ten absurd Italian-style animal-and-object characters, fights bots in three modes, and unlocks characters, hats and upgrades. It looks like a bright Italian piazza in tomato red, teal and yellow. Also known as: top-down brawler, twin-stick hero shooter, brainrot game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Bowlby+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0532f"/><stop offset="1" stop-color="#ffc65a"/></linearGradient></defs>
+  <rect x="-900" width="2200" height="800" fill="url(#sky)"/>
+  <circle cx="200" cy="350" r="150" fill="#ffe08a"/>
+  <path d="M-900 470q200-120 420-40t440-50 420 30 380-40 540 60v400H-900z" fill="#ef8a4a"/>
+  <path d="M-900 520q240-90 480-30t460-20 440-10 820 30v400H-900z" fill="#d9633a"/>
+  <g id="town"></g>
+  <path d="M-900 600H1300v220H-900z" fill="#f3c98b"/><path d="M-900 600H1300v14H-900z" fill="#fff0cf"/>
+  <g id="tiles" stroke="#dfa969" stroke-width="3" fill="none"></g>
+</svg>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="ui"><p id="load">Acendendo o forno…</p></div>
+<script src="three.min.js"></script>
+<script src="chars.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
