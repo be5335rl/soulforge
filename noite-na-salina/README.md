@@ -1,11 +1,40 @@
 # Noite na Salina
 
-Jogo de terror assimétrico (1 monstro contra 4 sobreviventes) para navegador, um jogador contra bots.
-Personagens, mapa e arte originais, inspirados em arquétipos de creepypasta. Abra `index.html`, sem build.
+Terror assimétrico em primeira pessoa, no navegador: um monstro contra quatro sobreviventes, sozinho com bots ou online.
+Nome, monstros, personagens, mapa, golpes e sons são originais deste projeto.
 
-- `data.js`: monstros, sobreviventes, dificuldade e números de balanceamento
-- `models.js`: modelos 3D dos personagens, feitos de formas simples
-- `view.js`: cena 3D, luzes, câmera e marcadores
-- `game.js`: mapa, regras, golpes e bots (sem DOM)
-- `ui.js`: menu, controles, HUD e som
-- `lib/three.min.js`: Three.js r128 (licença MIT)
+## Rodar
+
+```
+npm install
+npm start        # http://localhost:8080 (ou a porta em PORT)
+```
+
+O mesmo servidor entrega os arquivos e a conexão das salas. Para jogar com gente de fora, hospede em qualquer lugar que
+rode Node ou Docker (há um `Dockerfile`), de preferência com HTTPS. Cada sala tem um código de 4 letras e até 8 conexões.
+
+Publicado como artifact do Claude, o jogo usa a sala do próprio artifact: só entra quem tem conta e foi convidado pelo dono.
+
+## Regras
+
+Acenda 5 dos 7 lampiões para abrir os portões e fuja, ou aguente até amanhecer (5 min 30 s). Quem cai sangra por 45 s
+e pode ser levantado. Armários escondem por pouco tempo; correr e lanterna acesa entregam sua posição.
+
+| Ação | Teclado | 
+| --- | --- |
+| Andar / olhar | WASD / mouse ou setas |
+| Correr / agachar | Shift / C ou Ctrl |
+| Usar, esconder, levantar | E |
+| Habilidade do sobrevivente | Q |
+| Lanterna / olhar atrás | F / V |
+| Monstro: atacar, golpes | clique ou Espaço, Q E R |
+
+No celular há controles na tela.
+
+## Arquivos
+
+- `data.js` textos e números de balanceamento; `game.js` simulação sem DOM (bots, regras, pacote de rede)
+- `net.js` e `server.js` salas: quem cria a sala calcula a partida, os outros enviam comandos
+- `world.js`, `creature.js` imagem; `sound.js` som sintetizado; `ui.js` menus e controles
+- `tools/` gera `assets/` (texturas e modelos) com Python, numpy, scikit-image e fast-simplification
+- `lib/three.min.js` Three.js r160 com pós-processamento, licença MIT
