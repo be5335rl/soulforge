@@ -2,7 +2,7 @@
 // Uso: npm install && npm start   (porta 8080, ou a da variável PORT)
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
 const ROOT = __dirname, TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
-const PUB = /^\/(index\.html|style\.css|(data|game|creature|world|sound|net|ui)\.js|lib\/[\w.-]+|assets\/[\w.-]+)$/, MAX = 8, rooms = new Map(); let n = 0;
+const PUB = /^\/(index\.html|style\.css|(data|game|creature|world|sound|scenery|net|ui)\.js|lib\/[\w.-]+|assets\/[\w.-]+)$/, MAX = 8, rooms = new Map(); let n = 0;
 const srv = http.createServer((q, r) => { let u = q.url.split('?')[0]; if (u === '/') u = '/index.html'; if (!PUB.test(u)) { r.writeHead(404); return r.end('Nada aqui.'); } fs.readFile(path.join(ROOT, u), (e, d) => { if (e) { r.writeHead(404); return r.end('Nada aqui.'); } r.writeHead(200, { 'content-type': TYPES[path.extname(u)] || 'application/octet-stream', 'cache-control': u.startsWith('/assets') || u.startsWith('/lib') ? 'public, max-age=3600' : 'no-cache' }); r.end(d); }); });
 const wss = new WebSocketServer({ noServer: true, maxPayload: 8192 });
 srv.on('upgrade', (q, s, h) => { const u = new URL(q.url, 'http://x'), name = (u.searchParams.get('s') || '').toUpperCase(); if (u.pathname !== '/sala' || !/^[A-Z0-9]{3,12}$/.test(name)) return s.destroy(); wss.handleUpgrade(q, s, h, ws => enter(ws, name)); });

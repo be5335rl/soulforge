@@ -43,3 +43,18 @@ wav=.5+.5*np.sin(x/N*2*np.pi*12); rust=ss(.38,.62,n01(1.9,2)); c=mix(C('#5d6263'
 save('zinco',c,.3+.35*wav+.03*noise(1.2,20)*rust,.45+.45*rust,st=5,metal=.75*(1-rust))
 # textura para casca de árvore
 b=noise(1.5,4,400,5,.5); b2=np.abs(b); save('casca',mix(C('#17130f'),C('#4a4037'),ss(0,1.3,b2)),.3+.25*np.clip(b2,0,1.6),.95*np.ones((N,N)),st=5)
+# ---- mapas novos ----
+# terra seca com palha (roça)
+g=n01(1.7,2,300); fo=ss(.9,1.5,np.abs(noise(.9,30,200,3.5,.5))); cr=1-ss(0,.05,np.abs(noise(2.3,4,30))); c=mix(C('#4a3626'),C('#7d6244'),g); c=mix(c,C('#a98f58'),fo*.6); c=mix(c,C('#2b2018'),cr*.7)
+save('terra',c,.5+.06*noise(1.5,8)+.08*fo-.12*cr,.97-.1*g,st=6)
+# grama morta pisada (parque)
+b=noise(1.1,20,400,2.6,.6); b2=noise(1.1,20,400,.6,2.6); g=n01(2.3,1,30); q=np.maximum(b,b2); c=mix(C('#2f3320'),C('#6b6a40'),ss(-.5,2,q)); c=mix(c,C('#4a3a29'),ss(.55,.8,g)); save('grama',c,.45+.1*ss(-1,2,q)*(1-ss(.55,.8,g)),.95-.15*g,st=6)
+# tinta infantil descascando sobre madeira: fica quase branca para receber cor por vértice
+p=n01(2.0,2,300); pe=ss(.68,.71,p); dr=n01(1.5,2,400,9,1); k=6; pw=N/k; e=np.minimum(x%pw,pw-x%pw); gp=ss(1,5,e)
+c=mix(C('#e9e4d6'),C('#b8ae98'),n01(1.9,2)); c=mix(c,C('#4b4234'),ss(.58,.9,dr)*.7); c=mix(c,C('#4a3a2c'),pe); c*=(.3+.7*gp)[...,None]; save('tinta',c,(.7+.012*noise(1.3,8))*(1-pe)+.5*pe-.25*(1-gp),.62+.3*pe+.1*ss(.5,.9,dr),st=6)
+# palha prensada
+b=noise(.9,12,400,.35,3.5); c=mix(C('#4d3c1f'),C('#b89a57'),ss(-1.5,1.8,b)); c=mix(c,C('#2c2213'),ss(.6,.9,n01(2.1,2,60))*.6); save('feno',c,.5+.12*b,.95*np.ones((N,N)),st=5)
+# fumaça em atlas 2x2, usada nas partículas
+M=256; yy,xx=np.mgrid[0:M,0:M]/(M/2)-1; A=np.zeros((512,512))
+for i in range(4): w=n01(1.9,4,120)[i*200:i*200+M,i*150:i*150+M]; rr=np.hypot(xx,yy); A[(i//2)*M:(i//2+1)*M,(i%2)*M:(i%2+1)*M]=np.clip(1-rr*1.05,0,1)**.8*ss(.15+.35*0,.95,w*1.1+.25*(1-rr))
+Image.fromarray((np.clip(A*1.5,0,1)*255).astype('uint8')).save(f'{OUT}/fumaca.jpg',quality=88)

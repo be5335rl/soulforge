@@ -19,7 +19,7 @@ def noise(p,f):
     return r*2-1
 def fbm(p,f,n=3): return sum(noise(p,f*2**i)/2**i for i in range(n))
 class M:
-    def __init__(s): s.parts={'body':[], 'head':[], 'hands':[]}; s.J={}; s.cfg={'body':(.017,11000),'head':(.0075,9000),'hands':(.0085,6000)}; s.rough=.55; s.disp={}
+    def __init__(s): s.parts={'body':[], 'head':[], 'hands':[]}; s.J={}; s.cfg={'body':(.014,16000),'head':(.006,15000),'hands':(.0075,8000)}; s.rough=.55; s.disp={}
     def add(s,part,kind,bone,col,k,*a,**kw): s.parts[part].append((kind,bone,hexc(col),k,a,kw)); return s
     def cap(s,part,bone,col,a,b,ra,rb,k=.03,**kw): return s.add(part,'cap',bone,col,k,V(*a),V(*b),ra,rb,**kw)
     def ell(s,part,bone,col,c,r,k=.03,**kw): return s.add(part,'ell',bone,col,k,V(*c),V(*r),**kw)
@@ -82,7 +82,7 @@ def mesh(m,part):
         s=pr[5].get('cw',1); w2=np.exp(-np.clip(d,-.05,9)/.006)*s+1e-12; col+=w2[:,None]*pr[2]; CW+=w2
     col/=CW[:,None]; ao=np.zeros(len(v)); 
     for h in(.012,.03,.07,.14): ao+=np.clip(field(prims,v+vn*h,disp)/h,0,1)/4
-    col=m.paint(v,vn,col,part) if hasattr(m,'paint') else col; col=col*(.18+.82*ao[:,None]**1.3); return v,vn,np.clip(col,0,1),W,f
+    col=m.paint(v,vn,col,part) if hasattr(m,'paint') else col; col=col*(.18+.82*ao[:,None]**1.3); fu=m.fur(v,vn,part) if hasattr(m,'fur') else np.zeros(len(v)); return v,vn,np.hstack([np.clip(col,0,1),np.clip(fu,0,1)[:,None]]),W,f
 def skeleton(m,hip,sh,arm,leg,neck,head,spread=.16,hw=.1,splay=.12):
     """hip: altura do quadril; sh: altura/largura do ombro; comprimentos dos membros"""
     J=m.J; J['hips']=V(0,hip,0); J['spine']=V(0,hip+(sh-hip)*.33,0); J['chest']=V(0,hip+(sh-hip)*.68,0); J['neck']=V(0,sh+.02,0); J['head']=V(0,neck,.02); J['jaw']=V(0,neck+head*.25,.03)
@@ -157,7 +157,7 @@ def inquilino():
     def paint(v,n,c,part): c=veins(v,c,'#3d3a46',9,.06,.45); c=grime(v,c,.5); c=blood(v,c,(0,1.98,.13),.16,.85); c=blood(v,c,(0,1.6,.12),.2,.6); return c*np.clip(.55+v[:,1:2]*.9,.45,1)
     m.paint=paint; return m
 def garca():
-    m=M(); J=m.J; sk='#56605a'; bo='#a89d80'; m.cfg['body']=(.022,15000); m.cfg['head']=(.011,10000)
+    m=M(); J=m.J; sk='#56605a'; bo='#a89d80'; m.cfg['body']=(.018,20000); m.cfg['head']=(.0085,16000)
     J.update(hips=V(0,2.3,0),spine=V(0,2.5,.05),chest=V(0,2.75,.15),neck=V(0,3.0,.3),head=V(0,4.05,.62),jaw=V(0,4.02,.7))
     for s,x in(('L',1),('R',-1)): J.update({'ua'+s:V(x*.26,2.92,.16),'fa'+s:V(x*.5,2.2,.0),'ha'+s:V(x*.55,1.45,.3),'th'+s:V(x*.17,2.25,0),'sh'+s:V(x*.24,1.25,.22),'ft'+s:V(x*.2,.1,-.05)})
     m.ell('body','hips',sk,(0,2.3,-.02),(.19,.17,.15)); m.cap('body','spine',sk,(0,2.3,0),(0,2.62,.07),.1,.12,.08); m.ell('body','chest',sk,(0,2.82,.14),(.25,.3,.2),.08)
@@ -189,7 +189,7 @@ def garca():
     def paint(v,n,c,part): c=veins(v,c,'#2c1f27',7,.07,.55); c=grime(v,c,.5); c=blood(v,c,(0,2.58,.3),.2); c=blood(v,c,(0,4.02,1.2),.35,.8); return c
     m.paint=paint; return m
 def sapo():
-    m=M(); skeleton(m,.78,1.5,1.05,1,1.72,.3,.36,.24,.3); J=m.J; sk='#5f6238'; be='#8d8460'; m.cfg['head']=(.011,12000)
+    m=M(); skeleton(m,.78,1.5,1.05,1,1.72,.3,.36,.24,.3); J=m.J; sk='#5f6238'; be='#8d8460'; m.cfg['head']=(.0085,18000)
     m.ell('body','hips',sk,(0,.85,0),(.4,.28,.32)); m.ell('body','spine',be,(0,1.02,.12),(.4,.36,.34),.1); m.ell('body','chest',sk,(0,1.3,-.02),(.4,.3,.3),.12); m.ell('body','neck',sk,(0,1.5,0),(.27,.16,.24),.1)
     legs(m,sk,(.17,.11,.07),sk,.24,.06); arms(m,sk,(.12,.09,.06))
     q=np.random.RandomState(4)
@@ -253,6 +253,61 @@ def banido():
             d=np.hypot(v[:,0],v[:,1]-c0[1]-.065); t=((np.abs(d-.03)<.0045)|((d<.03)&(np.abs(v[:,0]-(v[:,1]-c0[1]-.065))<.005)))&(v[:,2]>c0[2]+.04); c[t]=hexc('#7a0d08')
         return c
     c0=c; m.paint=paint; return m
+def soneca():
+    # Mascote de um programa infantil de ninar: fantasia de lua crescente com gente dentro
+    m=M(); skeleton(m,.84,1.5,1.12,1,1.72,.3,.3,.17,.26); J=m.J; az='#24434c'; lu='#a3966c'; sk='#a9a39a'; es='#a8862f'; ca='#4a1512'; m.cfg['head']=(.0068,20000); m.cfg['body']=(.014,18000)
+    m.ell('body','hips',az,(0,.88,0),(.3,.25,.25)); m.ell('body','spine',az,(0,1.06,.03),(.31,.3,.27),.1); m.ell('body','chest',az,(0,1.33,-.01),(.28,.25,.22),.1); m.ell('body','neck',az,(0,1.5,0),(.18,.12,.16),.08)
+    legs(m,az,(.15,.115,.1),az,.15,.095); arms(m,az,(.105,.085,.07))
+    q=np.random.RandomState(12)
+    for i in range(16): a=q.rand()*6.28; y=.7+q.rand()*.7; r=.05+q.rand()*.05; w=.27*np.sqrt(max(.1,1-((y-1.05)/.62)**2)); m.ell('body','chest' if y>1.15 else 'spine',az,(w*np.cos(a),y,w*.85*np.sin(a)),(r,r*.7,r),.05)
+    # ziper arrebentado: carne e costelas onde devia haver enchimento
+    m.ell('body','chest','#2a0707',(.03,1.2,.27),(.06,.24,.1),.03,cut=1,cw=2); m.ell('body','spine',ca,(.03,1.16,.16),(.075,.2,.06),.02)
+    for i in range(8):
+        y=1.02+i*.05
+        for x in(1,-1): m.cap('body','chest' if y>1.15 else 'spine','#b3a486',(.03+x*.085,y,.235),(.03+x*.012,y-.012,.262),.0085,.004,.004,cw=3)
+    for i in range(19):
+        y=.97+i*.026; w=.072*np.sqrt(max(.02,1-((y-1.2)/.25)**2))
+        for x in(1,-1): m.box('body','chest' if y>1.15 else 'spine','#77745f',(.03+x*(w+.012),y,.283-.55*(y-1.15)**2-.02*(y>1.3)),(.011,.0055,.008),.002,.002,cw=4)
+    # estrelas de feltro costuradas
+    for X,Y,Z,rr,b in((-.17,1.32,.17,.055,'chest'),(.19,1.05,.2,.05,'spine'),(-.19,.93,.19,.045,'hips'),(.14,1.42,.15,.035,'chest')):
+        for k in range(5): a=k*1.2566+.3; m.cap('body',b,es,(X,Y,Z),(X+rr*1.5*np.cos(a),Y+rr*1.5*np.sin(a),Z-.02),.024,.006,.008,cw=3)
+    # capuz em meia-lua
+    c=V(0,1.84,.03); H='head'; m.cap(H,'neck',az,(0,1.5,0),(0,1.68,0),.15,.13,.06); m.ell(H,'head',lu,c+V(0,.02,-.05),(.235,.275,.2),.05)
+    arc=[V(0,2.0,-.02),V(.0,2.17,.0),V(0,2.31,.09),V(0,2.38,.22),V(0,2.36,.33)]
+    for i in range(4): m.cap(H,'head',lu,arc[i],arc[i+1],(.19,.135,.09,.055)[i],(.135,.09,.055,.018)[i],.05)
+    m.cap(H,'jaw',lu,c+V(0,-.2,.03),c+V(0,-.25,.17),.12,.07,.06); m.cap(H,'jaw',lu,c+V(0,-.25,.17),c+V(0,-.215,.27),.07,.018,.03)
+    m.cap(H,'head','#3b3426',arc[4],arc[4]+V(0,-.1,.01),.003,.003,.002)
+    for k in range(5): a=k*1.2566+.31; z=arc[4]+V(0,-.14,.01); m.cap(H,'head',es,z,z+V(.05*np.cos(a),.05*np.sin(a),0),.017,.005,.006,cw=3)
+    # abertura rasgada e o rosto preso dentro
+    m.ell(H,'head','#1a0807',c+V(0,-.03,.2),(.168,.215,.155),.022,cut=1); f=c+V(0,.02,.03); G=m.ell
+    G(H,'head',sk,f+V(0,.045,.01),(.125,.125,.11),.02); G(H,'head',sk,f+V(0,-.06,.03),(.105,.11,.09),.05); G(H,'jaw',sk,f+V(0,-.235,.045),(.075,.05,.075),.05)
+    for x in(1,-1):
+        m.cap(H,'head',sk,f+V(x*.012,.052,.128),f+V(x*.088,.075,.085),.02,.016,.02); G(H,'head',sk,f+V(x*.082,-.025,.08),(.032,.026,.036),.03)
+        m.cap(H,'head',sk,f+V(x*.088,-.04,.08),f+V(x*.066,-.2,.075),.018,.016,.025); G(H,'head','#1b0f0e',f+V(x*.047,.02,.125),(.037,.034,.05),.014,cut=1); G(H,'head','#cfcabb',f+V(x*.047,.016,.088),(.023,.023,.023),.002,cw=4); G(H,'head','#0b0706',f+V(x*.046,.013,.11),(.0065,.0065,.004),.001,cw=4)
+        G(H,'head',sk,f+V(x*.047,-.02,.098),(.03,.006,.014),.008); G(H,'head',sk,f+V(x*.047,.049,.1),(.031,.007,.016),.008)
+        for i in range(3): m.cap(H,'head',sk,f+V(x*.01,.085+i*.02,.118-i*.01),f+V(x*.075,.092+i*.022,.08-i*.01),.005,.004,.008); m.cap(H,'head',sk,f+V(x*(.03+i*.014),-.03-i*.012,.118-i*.012),f+V(x*(.066+i*.009),-.1-i*.02,.095-i*.008),.006,.005,.009)
+    m.cap(H,'head',sk,f+V(0,.045,.12),f+V(0,-.03,.148),.012,.019,.016)
+    for x in(1,-1): G(H,'head',sk,f+V(x*.019,-.034,.13),(.013,.012,.014),.01); G(H,'head','#160807',f+V(x*.01,-.045,.142),(.006,.006,.01),.003,cut=1)
+    G(H,'head','#150304',f+V(0,-.145,.12),(.062,.09,.09),.014,cut=1)
+    for k in range(18): a=k/18*6.28; b=a+.36; P=lambda a:f+V(.066*np.cos(a),-.145+.094*np.sin(a),.108+.012*np.sin(a)-.025*abs(np.cos(a))); m.cap(H,'head' if np.sin(a)>-.3 else 'jaw','#5b3836',P(a),P(b),.0095,.0095,.006)
+    teeth(m,f+V(0,-.06,.113),.044,9,.026,.0075,depth=.022,jag=.25); teeth(m,f+V(0,-.228,.098),.038,8,.022,.007,depth=.018,up=False,bone='jaw',jag=.3,seed=7)
+    for k in range(26):
+        a=k/26*6.28; u=V(np.cos(a)*.172,np.sin(a)*.218-.03,0); z=.115-.05*abs(np.cos(a))+.02*np.sin(a); m.cap(H,'head' if u[1]>-.15 else 'jaw','#1c1512',c+u+V(0,0,z),c+u*.8+V(0,-.005,z-.02),.0042,.0035,.003,cw=4)
+    for s in'LR':
+        x=1 if s=='L' else -1; h=J['ha'+s]; g=(h-J['fa'+s])/np.linalg.norm(h-J['fa'+s]); m.ell('hands','ha'+s,az,h+g*.03,(.085,.1,.085),.03); hand(m,s,sk,.15,.0115,.22,'#2a2118',.04,(.05,.085,.024))
+        for i in range(8): a=i*.785; b=h+g*.085+V(.065*np.cos(a),0,.065*np.sin(a)); m.cap('hands','ha'+s,az,b,b+g*(.05+.04*q.rand()),.018,.003,.012)
+    m.disp={'body':lambda p:.008*fbm(p,11,3),'head':lambda p:.0018*fbm(p,34,2)}
+    def fur(v,n,part):
+        if part=='hands': return np.clip(1-np.minimum(*[np.linalg.norm(v-J['ha'+s],axis=1) for s in'LR'])/.13,0,1)**.5
+        if part=='body': return 1-np.clip(1.35-np.hypot((v[:,0]-.03)/.1,(v[:,1]-1.2)/.27),0,1)*(v[:,2]>.05)
+        d=np.hypot(v[:,0]/.18,(v[:,1]-c[1]+.03)/.228); return np.where(v[:,2]>.06,np.clip((d-.95)*5,0,1),1.)
+    m.fur=fur
+    def paint(v,n,c_,part):
+        k=c_; k=grime(v,k,.5,'#1a1712',5); k=blood(v,k,(.03,1.1,.28),.24,.9); k=k*np.where((k[:,0]>2*k[:,1]),.55,1)[:,None]; k=blood(v,k,(0,1.6,.17),.13,.8)
+        if part=='head': k=veins(v,k,'#4a3a4a',14,.05,.35)
+        for s in'LR': k=blood(v,k,tuple(J['ha'+s]+V(0,-.16,.02)),.15,.8)
+        return k
+    m.paint=paint; return m
 def person(id):
     cfg=dict(iara=dict(sk='#8a5a40',top='#7d807c',leg='#39424c',h=.96,f=1),tonho=dict(sk='#a87c5e',top='#5a4b28',leg='#2b3340',h=1.03,f=0),bia=dict(sk='#5d3d2c',top='#34453a',leg='#23252b',h=.95,f=1),celso=dict(sk='#6f4a35',top='#242f42',leg='#1e222b',h=1.02,f=0))[id]
     m=M(); skeleton(m,.93,1.42,.56,1,1.53,.23,.19 if cfg['f'] else .21,.095,.3); J=m.J; sk,tp,lg=cfg['sk'],cfg['top'],cfg['leg']; w=.9 if cfg['f'] else 1.06
@@ -272,13 +327,13 @@ def person(id):
     m.disp={'body':lambda p:.0025*fbm(p,24,2),'head':lambda p:.0005*fbm(p,90,1)}
     def paint(v,n,c,part): c=grime(v,c,.32); return blood(v,c,(.1,1.1,.12),.09,.6) if part=='body' else c*(1+.1*fbm(v,40,2)[:,None])
     m.paint=paint; return m
-ALL=dict(inquilino=inquilino,garca=garca,sapo=sapo,rei=rei,banido=banido,**{i:(lambda i=i:person(i)) for i in('iara','tonho','bia','celso')})
+ALL=dict(inquilino=inquilino,garca=garca,sapo=sapo,rei=rei,banido=banido,soneca=soneca,**{i:(lambda i=i:person(i)) for i in('iara','tonho','bia','celso')})
 def pack(ps):
     v,n,c,W,f=[np.concatenate([p[i] for p in ps]) for i in range(4)]+[None]; o=0; F=[]
     for p in ps: F.append(p[4]+o); o+=len(p[0])
     f=np.concatenate(F); lo,hi=v.min(0),v.max(0); idx=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,idx,1)**1.5; w/=w.sum(1,keepdims=True); w8=np.round(w*255).astype(int); w8[:,0]+=255-w8.sum(1)
     z=lambda a,t:np.ascontiguousarray(a.astype(t)).tobytes(); four=lambda a:np.hstack([a,np.zeros((len(a),1),a.dtype)])
-    raw=z(four(np.round((v-lo)/(hi-lo)*65535)),'<u2')+z(four(np.round(n*127)),'i1')+z(four(np.round(c**(2.2)*255)),'u1')+z(idx,'u1')+z(w8,'u1')+z(f,'<u4' if len(v)>65535 else '<u2')
+    raw=z(four(np.round((v-lo)/(hi-lo)*65535)),'<u2')+z(four(np.round(n*127)),'i1')+z(np.round(np.hstack([c[:,:3]**2.2,c[:,3:]])*255),'u1')+z(idx,'u1')+z(w8,'u1')+z(f,'<u4' if len(v)>65535 else '<u2')
     return dict(n=len(v),i=f.size,lo=lo.round(4).tolist(),hi=hi.round(4).tolist(),d=base64.b64encode(raw).decode())
 def run(k):
     m=ALL[k](); b=[p for p in(mesh(m,'body'),mesh(m,'hands')) if p]; h=[mesh(m,'head')]; r=dict(j={a:m.J[a].round(4).tolist() for a in BONES},body=pack(b),head=pack(h)); print(k,r['body']['n'],r['head']['n'],flush=True); return k,r

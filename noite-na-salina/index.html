@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Noite na Salina</title>
-<meta name="claude:search" content="Jogo de terror 3D em primeira pessoa, 4 contra 1, para jogar online com amigos por código de sala ou sozinho contra bots. Quatro sobreviventes acendem lampiões numa vila de sal abandonada, se escondem em armários e fogem; o quinto jogador é um de cinco monstros originais. Visual realista, escuro e chuvoso. Gênero: survival horror assimétrico.">
+<meta name="claude:search" content="Jogo de terror 3D em primeira pessoa, 4 contra 1, para jogar online com amigos por código de sala ou sozinho contra bots. Quatro sobreviventes acendem lampiões, se escondem em armários e fogem; o quinto jogador é um de seis monstros originais. Três mapas (vila de sal, milharal e parque infantil abandonado), à tarde, à noite ou na neblina. Gênero: survival horror assimétrico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Barlow:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -11,11 +11,13 @@
   <div id="setup">
     <h1>Noite na Salina</h1>
     <div id="home">
-      <p>Quatro pessoas presas numa vila de sal. Uma coisa caçando. Use fones de ouvido.</p>
+      <p>Quatro pessoas presas. Uma coisa caçando. Use fones de ouvido.</p>
       <h3>Você joga como</h3><div class="seg" id="role"></div>
       <h3 id="kh">Monstro da noite</h3><div class="seg five" id="kpick"></div>
       <ul id="moves"></ul>
       <div id="sbox"><h3>Seu sobrevivente</h3><div class="seg four" id="spick"></div><p id="sdesc"></p></div>
+      <h3>Lugar</h3><div class="seg three" id="mpick"></div><p id="mdesc"></p>
+      <h3>Hora</h3><div class="seg three" id="hpick"></div><p id="hdesc"></p>
       <div class="two"><div><h3>Dificuldade dos bots</h3><div class="seg" id="diff"></div></div><div><h3>Gráficos</h3><div class="seg" id="qual"></div></div></div>
       <button id="play" class="big">Jogar contra bots</button>
       <h3>Jogar online</h3>
@@ -27,14 +29,14 @@
       <p>Código da sala</p><div id="lcode"></div><p id="lhow"></p>
       <h3>Seu papel</h3><div class="seg five" id="lrole"></div>
       <h3>Na sala</h3><ul id="llist"></ul>
-      <div id="lhost"><h3>Monstro da noite</h3><div class="seg five" id="lk"></div><button id="lstart" class="big">Começar a noite</button></div>
+      <div id="lhost"><h3>Monstro da noite</h3><div class="seg five" id="lk"></div><h3>Lugar</h3><div class="seg three" id="lm"></div><h3>Hora</h3><div class="seg three" id="lh"></div><button id="lstart" class="big">Começar a noite</button></div>
       <p id="lwait"></p><button id="lleave">Sair da sala</button>
     </div>
   </div>
 </main>
 <section id="game" hidden>
   <canvas id="ov"></canvas>
-  <div id="top"><div id="clock"></div><div id="obj"></div></div><div id="team"></div>
+  <div id="top"><div id="clock"></div><div id="obj"></div></div><div id="held" hidden></div><div id="team"></div>
   <div id="sys"><button id="mute">Som</button><button id="pause">Menu</button></div>
   <div id="msg" role="status"></div><div id="dot"></div><div id="hint"></div>
   <div id="prog" hidden><i></i></div>
@@ -45,5 +47,5 @@
   <div id="over" hidden><div><h2 id="otitle"></h2><p id="otext"></p><ul id="olist"></ul><button id="again"></button><button id="back">Voltar ao menu</button></div></div>
   <div id="load" hidden><p id="ltext">Entrando na salina</p><div><i></i></div></div>
 </section>
-<script src="lib/three.min.js"></script><script src="data.js"></script><script src="game.js"></script><script src="creature.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="ui.js"></script>
+<script src="lib/three.min.js"></script><script src="data.js"></script><script src="game.js"></script><script src="creature.js"></script><script src="scenery.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="ui.js"></script>
 </body></html>
